@@ -66,8 +66,13 @@ def _generate_account_number():
 @login_required
 def accounts_list(request):
     """Liste des comptes bancaires de l'utilisateur."""
+    # 1. On récupère les comptes de l'utilisateur connecté dans la base de données
     accounts = Account.objects.filter(user=request.user).order_by('-date_creation')
+    
+    # 2. Logique Métier : On calcule la somme de l'argent de tous ces comptes
     total_balance = sum(a.balance for a in accounts)
+    
+    # 3. On envoie les données (comptes et total) au fichier HTML (le Template) pour l'affichage
     return render(request, 'banking/accounts.html', {
         'accounts': accounts,
         'total_balance': total_balance,
